@@ -1,0 +1,137 @@
+{
+  "name": "Netritva.AI — 90-Day Candidate Retention Check",
+  "nodes": [
+    {
+      "id": "f9efa538-7017-4008-a1db-5c984e86e359",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-200, 0],
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 7 * * *" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e5f79fc6-005b-4422-b1bb-cc3ab60fb9a1",
+      "name": "Get Candidates Nearing Deletion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [40, 0],
+      "alwaysOutputData": true,
+      "parameters": {
+        "method": "GET",
+        "url": "PASTE_YOUR_SUPABASE_URL_HERE/rest/v1/candidates_nearing_deletion?select=*",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "PASTE_YOUR_SUPABASE_SECRET_KEY_HERE" },
+            { "name": "Authorization", "value": "Bearer PASTE_YOUR_SUPABASE_SECRET_KEY_HERE" }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "n8n Cloud's Starter plan doesn't include the Global Variables feature, so $env expressions won't resolve. Paste the literal Supabase project URL and secret key straight into this node's URL and header fields instead — this is your own private workflow, equivalent in privacy to a local .env file."
+    },
+    {
+      "id": "bdead699-d3f9-4a6c-abaf-a21bd2d8fc4c",
+      "name": "Format Warning Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [280, 0],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(item => item.json);\nconst count = rows.length;\nconst listHtml = rows.map(r => `<li>${r.full_name} — auto-deletes ${r.auto_delete_at}</li>`).join('');\nreturn [{\n  json: {\n    count,\n    rows,\n    subject: `Netritva.AI: ${count} candidate record(s) nearing 90-day deletion`,\n    html: `<p>${count} candidate record(s) will be automatically deleted within 7 days under the 90-day retention policy. Download anything you still need before then.</p><ul>${listHtml}</ul>`\n  }\n}];"
+      }
+    },
+    {
+      "id": "8dadf031-88e5-428a-8886-37a6f590c9c3",
+      "name": "Any Nearing Deletion?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [520, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-count-gt-0",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b08a875c-8e00-487c-b5ee-d27d033016a5",
+      "name": "Email Warning",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [760, -100],
+      "parameters": {
+        "fromEmail": "alerts@yourfirm.example",
+        "toEmail": "PASTE_YOUR_ALERT_EMAIL_HERE",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": { "id": "REPLACE_WITH_YOUR_SMTP_CREDENTIAL_ID", "name": "Netritva SMTP" }
+      },
+      "notes": "Wire this up to a real SMTP credential in n8n's Credentials panel once you set one up. Phase 1 sends one daily digest to a single ops address (RETENTION_ALERT_EMAIL) rather than routing per-consultant — a reasonable Phase 2 upgrade."
+    },
+    {
+      "id": "92596580-519d-4142-a0bc-d5bddd2a224c",
+      "name": "Expire Candidates (RPC)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 100],
+      "parameters": {
+        "method": "POST",
+        "url": "PASTE_YOUR_SUPABASE_URL_HERE/rest/v1/rpc/expire_candidates",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "PASTE_YOUR_SUPABASE_SECRET_KEY_HERE" },
+            { "name": "Authorization", "value": "Bearer PASTE_YOUR_SUPABASE_SECRET_KEY_HERE" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={}",
+        "options": {}
+      },
+      "notes": "Calls the expire_candidates() SQL function (0003_candidate_retention.sql). Runs whether or not anyone was warned this run, since it only ever deletes candidates already past their 90-day mark."
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [[{ "node": "Get Candidates Nearing Deletion", "type": "main", "index": 0 }]]
+    },
+    "Get Candidates Nearing Deletion": {
+      "main": [[{ "node": "Format Warning Email", "type": "main", "index": 0 }]]
+    },
+    "Format Warning Email": {
+      "main": [[{ "node": "Any Nearing Deletion?", "type": "main", "index": 0 }]]
+    },
+    "Any Nearing Deletion?": {
+      "main": [
+        [{ "node": "Email Warning", "type": "main", "index": 0 }],
+        [{ "node": "Expire Candidates (RPC)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Email Warning": {
+      "main": [[{ "node": "Expire Candidates (RPC)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
