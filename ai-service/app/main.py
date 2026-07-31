@@ -1,15 +1,25 @@
 """Netritva.AI AI service — the "brain" WeWeb and Supabase talk to.
 
-Two ways in for Module 1 (JD Intelligence Engine):
-  POST /jd-intelligence/analyze       — raw JD text (JSON body)
-  POST /jd-intelligence/analyze-file  — an uploaded .docx/.pdf/.txt/image file
+Three ways in for Module 1 (JD Intelligence Engine):
+  POST /jd-intelligence/analyze         — raw JD text (JSON body)
+  POST /jd-intelligence/analyze-file    — an uploaded file, true multipart/form-data
+  POST /jd-intelligence/analyze-file-b64 — an uploaded file, sent as base64 text in a
+                                            JSON body instead of multipart
 
-Both return the same Executive JD Summary shape the prototype already
+The base64 route exists because WeWeb's custom-JS HTTP Request body couldn't
+reliably carry a real binary file through to a true multipart request — it
+kept arriving with only the file's metadata (name/size/type), not its actual
+bytes. Base64-encoding the file into a plain string sidesteps that entirely,
+since it travels as ordinary JSON text, exactly like the already-working
+text-paste path.
+
+All three return the same Executive JD Summary shape the prototype already
 produces. If a mandate_id is supplied and Supabase credentials are
 configured, the result is also saved onto that mandate's jd_summary column.
 """
 from __future__ import annotations
 
+import base64
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -32,6 +42,12 @@ app.add_middleware(
 
 class AnalyzeJDTextRequest(BaseModel):
     jd_text: str
+    mandate_id: Optional[str] = None
+
+
+class AnalyzeJDFileBase64Request(BaseModel):
+    filename: str
+    file_base64: str
     mandate_id: Optional[str] = None
 
 
@@ -67,9 +83,22 @@ async def analyze_jd_text(payload: AnalyzeJDTextRequest):
 @app.post("/jd-intelligence/analyze-file", response_model=AnalyzeJDResponse)
 async def analyze_jd_file(file: UploadFile = File(...), mandate_id: Optional[str] = Form(None)):
     content = await file.read()
+    return _process_file_bytes(file.filename or "upload", content, mandate_id)
 
+
+@app.post("/jd-intelligence/analyze-file-b64", response_model=AnalyzeJDResponse)
+async def analyze_jd_file_base64(payload: AnalyzeJDFileBase64Request):
     try:
-        jd_text = extract_text(file.filename or "upload", content)
+        content = base64.b64decode(payload.file_base64)
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid base64 file data: {exc}") from exc
+
+    return _process_file_bytes(payload.filename or "upload", content, payload.mandate_id)
+
+
+def _process_file_bytes(filename: str, content: bytes, mandate_id: Optional[str]) -> dict:
+    try:
+        jd_text = extract_text(filename, content)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
