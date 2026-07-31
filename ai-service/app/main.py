@@ -88,8 +88,15 @@ async def analyze_jd_file(file: UploadFile = File(...), mandate_id: Optional[str
 
 @app.post("/jd-intelligence/analyze-file-b64", response_model=AnalyzeJDResponse)
 async def analyze_jd_file_base64(payload: AnalyzeJDFileBase64Request):
+    # Accepts either a bare base64 string or a full data URL
+    # ("data:application/pdf;base64,xxxx") — WeWeb's "Expose as Base64"
+    # file property returns the latter, so strip the prefix if present.
+    raw = payload.file_base64
+    if raw.startswith("data:") and ";base64," in raw:
+        raw = raw.split(";base64,", 1)[1]
+
     try:
-        content = base64.b64decode(payload.file_base64)
+        content = base64.b64decode(raw)
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=400, detail=f"Invalid base64 file data: {exc}") from exc
 
