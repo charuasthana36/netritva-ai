@@ -48,7 +48,10 @@ def _assess(state: CandidateIntelligenceState) -> CandidateIntelligenceState:
 
     response = client.messages.create(
         model=settings.anthropic_model,
-        max_tokens=1200,
+        # Long, detailed CVs (senior candidates especially) need real room —
+        # a limit that's too tight truncates the response mid-JSON, which
+        # used to crash with an unhandled JSON parse error.
+        max_tokens=3000,
         system=SYSTEM_PROMPT,
         messages=[
             {
@@ -66,7 +69,13 @@ def _assess(state: CandidateIntelligenceState) -> CandidateIntelligenceState:
         raise ValueError("Claude returned no text content.")
 
     cleaned = text_block.text.replace("```json", "").replace("```", "").strip()
-    state["result"] = json.loads(cleaned)
+    try:
+        state["result"] = json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            "Claude's response could not be parsed as valid JSON — it may have been "
+            "cut off. This is usually transient; try again."
+        ) from exc
     return state
 
 

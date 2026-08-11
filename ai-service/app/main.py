@@ -163,7 +163,7 @@ async def analyze_candidate_text(payload: AnalyzeCandidateTextRequest):
     if not payload.candidate_text.strip():
         raise HTTPException(status_code=400, detail="candidate_text is empty.")
 
-    result = run_candidate_intelligence(payload.jd_text, payload.candidate_text)
+    result = _run_candidate_intelligence_safely(payload.jd_text, payload.candidate_text)
 
     if payload.mandate_id and payload.candidate_id:
         _persist_candidate_analysis(payload.mandate_id, payload.candidate_id, result)
@@ -196,12 +196,22 @@ async def analyze_candidate_file_base64(payload: AnalyzeCandidateFileBase64Reque
             detail="No readable text found in this file — it may be a scanned image with no clear text.",
         )
 
-    result = run_candidate_intelligence(payload.jd_text, candidate_text)
+    result = _run_candidate_intelligence_safely(payload.jd_text, candidate_text)
 
     if payload.mandate_id and payload.candidate_id:
         _persist_candidate_analysis(payload.mandate_id, payload.candidate_id, result)
 
     return result
+
+
+def _run_candidate_intelligence_safely(jd_text: str, candidate_text: str) -> dict:
+    try:
+        return run_candidate_intelligence(jd_text, candidate_text)
+    except ValueError as exc:
+        # Covers a truncated/unparseable response from Claude — surfaced as a
+        # clear error instead of an unhandled crash (502: the AI service
+        # itself is the thing that failed, not the request you sent).
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 def _persist_candidate_analysis(mandate_id: str, candidate_id: str, result: dict) -> None:
