@@ -1,21 +1,26 @@
 """Netritva.AI AI service — the "brain" WeWeb and Supabase talk to.
 
-Three ways in for Module 1 (JD Intelligence Engine):
-  POST /jd-intelligence/analyze         — raw JD text (JSON body)
-  POST /jd-intelligence/analyze-file    — an uploaded file, true multipart/form-data
+Module 1 (JD Intelligence Engine):
+  POST /jd-intelligence/analyze          — raw JD text (JSON body)
+  POST /jd-intelligence/analyze-file     — an uploaded file, true multipart/form-data
   POST /jd-intelligence/analyze-file-b64 — an uploaded file, sent as base64 text in a
                                             JSON body instead of multipart
 
-The base64 route exists because WeWeb's custom-JS HTTP Request body couldn't
+Module 2 (Candidate Intelligence Engine):
+  POST /candidate-intelligence/analyze          — JD text + candidate text (JSON body)
+  POST /candidate-intelligence/analyze-file-b64 — JD text + a candidate CV file, base64
+
+The base64 routes exist because WeWeb's custom-JS HTTP Request body couldn't
 reliably carry a real binary file through to a true multipart request — it
 kept arriving with only the file's metadata (name/size/type), not its actual
 bytes. Base64-encoding the file into a plain string sidesteps that entirely,
 since it travels as ordinary JSON text, exactly like the already-working
 text-paste path.
 
-All three return the same Executive JD Summary shape the prototype already
-produces. If a mandate_id is supplied and Supabase credentials are
-configured, the result is also saved onto that mandate's jd_summary column.
+If a mandate_id is supplied and Supabase credentials are configured, results
+are also saved into Supabase — Module 1's onto that mandate's jd_summary
+column, Module 2's onto the matching mandate_candidates row's ai_analysis
+and match_score columns (that row must already exist).
 """
 from __future__ import annotations
 
@@ -27,6 +32,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.config import settings
+from app.graphs.candidate_intelligence import run_candidate_intelligence
 from app.graphs.jd_intelligence import run_jd_intelligence
 from app.parsers.file_parser import extract_text
 
@@ -60,6 +66,33 @@ class AnalyzeJDResponse(BaseModel):
     key_responsibilities: list[str]
     ideal_candidate_persona: str
     missing_or_undefined: list[str]
+
+
+class AnalyzeCandidateTextRequest(BaseModel):
+    jd_text: str
+    candidate_text: str
+    mandate_id: Optional[str] = None
+    candidate_id: Optional[str] = None
+
+
+class AnalyzeCandidateFileBase64Request(BaseModel):
+    jd_text: str
+    filename: str
+    file_base64: str
+    mandate_id: Optional[str] = None
+    candidate_id: Optional[str] = None
+
+
+class CandidateAnalysisResponse(BaseModel):
+    candidate_name: str
+    jd_match_percent: float
+    confidence: str
+    leadership_indicators: list[str]
+    competency_match: list[str]
+    competency_gaps: list[str]
+    strengths: list[str]
+    risks: list[str]
+    executive_summary: str
 
 
 @app.get("/health")
@@ -121,6 +154,71 @@ def _process_file_bytes(filename: str, content: bytes, mandate_id: Optional[str]
         _persist_jd_summary(mandate_id, result)
 
     return result
+
+
+@app.post("/candidate-intelligence/analyze", response_model=CandidateAnalysisResponse)
+async def analyze_candidate_text(payload: AnalyzeCandidateTextRequest):
+    if not payload.jd_text.strip():
+        raise HTTPException(status_code=400, detail="jd_text is empty.")
+    if not payload.candidate_text.strip():
+        raise HTTPException(status_code=400, detail="candidate_text is empty.")
+
+    result = run_candidate_intelligence(payload.jd_text, payload.candidate_text)
+
+    if payload.mandate_id and payload.candidate_id:
+        _persist_candidate_analysis(payload.mandate_id, payload.candidate_id, result)
+
+    return result
+
+
+@app.post("/candidate-intelligence/analyze-file-b64", response_model=CandidateAnalysisResponse)
+async def analyze_candidate_file_base64(payload: AnalyzeCandidateFileBase64Request):
+    if not payload.jd_text.strip():
+        raise HTTPException(status_code=400, detail="jd_text is empty.")
+
+    raw = payload.file_base64
+    if raw.startswith("data:") and ";base64," in raw:
+        raw = raw.split(";base64,", 1)[1]
+
+    try:
+        content = base64.b64decode(raw)
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid base64 file data: {exc}") from exc
+
+    try:
+        candidate_text = extract_text(payload.filename or "upload", content)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if not candidate_text.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="No readable text found in this file — it may be a scanned image with no clear text.",
+        )
+
+    result = run_candidate_intelligence(payload.jd_text, candidate_text)
+
+    if payload.mandate_id and payload.candidate_id:
+        _persist_candidate_analysis(payload.mandate_id, payload.candidate_id, result)
+
+    return result
+
+
+def _persist_candidate_analysis(mandate_id: str, candidate_id: str, result: dict) -> None:
+    """Best-effort save into Supabase's mandate_candidates row linking this
+    candidate to this mandate. Requires that row to already exist (created
+    when the candidate was added to the mandate's pipeline) — silently does
+    nothing otherwise, since this module doesn't yet have a UI for creating
+    mandates/candidates. The analysis endpoint still returns a result either way."""
+    if not (settings.supabase_url and settings.supabase_service_key):
+        return
+
+    from supabase import create_client
+
+    client = create_client(settings.supabase_url, settings.supabase_service_key)
+    client.table("mandate_candidates").update(
+        {"ai_analysis": result, "match_score": result.get("jd_match_percent")}
+    ).eq("mandate_id", mandate_id).eq("candidate_id", candidate_id).execute()
 
 
 def _persist_jd_summary(mandate_id: str, result: dict) -> None:
