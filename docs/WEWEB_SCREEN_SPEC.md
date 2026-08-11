@@ -57,3 +57,39 @@ The blueprint's UI/UX Philosophy calls for: minimalistic, large fonts, generous 
 | Borders / dividers | Light grey | `#E2E6EA` |
 
 Set these as WeWeb's theme/design tokens (Design system → Colors, or equivalent) rather than one-off styling each element, so every future module screen inherits the same palette automatically.
+
+## Page: "Candidate Intelligence" (Module 2)
+
+Same two-column layout and palette as Module 1. Standalone for now — takes JD text as a direct input rather than pulling from a saved mandate (see the backend's own module docstring for why); wiring it to a saved mandate later only changes where the JD text comes from, not this screen's structure.
+
+### Left panel — Input
+
+| Element | WeWeb component | Behavior |
+|---|---|---|
+| JD text box | Textarea, placeholder "Paste the job description to match this candidate against…" | Bound to a page variable, e.g. `candidateJdText` |
+| File drop zone | File Upload component, "Expose as Base64" **must be turned on** in its Settings | Accepts `.docx`, `.pdf`, `.txt`, `.jpg`, `.jpeg`, `.png` |
+| CV text box | Textarea, placeholder "…or paste the candidate's CV/resume text here" | Bound to `candidateCvText` |
+| "Analyze Candidate" button | Button | Runs the workflow below |
+
+**Workflow — "Analyze Candidate" button click** (mirrors Module 1's proven, working structure exactly — see `ai-service/app/main.py` for the two endpoints):
+1. Set `isAnalyzingCandidate` = true; clear `candidateAnalysisResult`.
+2. HTTP Request, **Body via "+ Add Property" field-by-field UI — never a single Formula/JS expression for the whole body** (that produces a broken `[object Object]` request; proven the hard way on Module 1's file upload):
+   - If a CV file was uploaded: POST to `/candidate-intelligence/analyze-file-b64` with properties `jd_text` (bound to `candidateJdText`), `filename` (bound to the file object's `.name`), `file_base64` (bound to the file object's `.base64` — bind directly to `context.local.data['<fileUploadElement>'].value[0].base64`, no intermediate custom-JS "convert" step).
+   - If CV text was pasted instead: POST to `/candidate-intelligence/analyze` with properties `jd_text` and `candidate_text`.
+3. On success: set `candidateAnalysisResult` = the request's result; set `isAnalyzingCandidate` = false.
+4. On error (workflow's "On error" tab): set `isAnalyzingCandidate` = false; set `candidateAnalysisError` = the caught error's message.
+
+### Right panel — Output ("Candidate Assessment")
+
+| Field | WeWeb mapping |
+|---|---|
+| Candidate name + match % | Heading bound to `candidateAnalysisResult.candidate_name`; a large, prominent badge/number bound to `candidateAnalysisResult.jd_match_percent` (e.g. "72% match") |
+| Confidence | Small badge bound to `.confidence` |
+| Leadership Indicators | Bulleted list over `.leadership_indicators` |
+| Competency Match | Chip row over `.competency_match` (styled like Module 1's core-competency chips) |
+| Competency Gaps | Chip row over `.competency_gaps`, warning-styled (amber/red), hidden if the array is empty |
+| Strengths | Bulleted list over `.strengths` |
+| Risks — Flag to Client | Bulleted list over `.risks`, warning-styled border, same treatment as Module 1's "Missing/Undefined" block |
+| Executive Summary | Paragraph bound to `.executive_summary` |
+
+Same three states as Module 1: empty ("No assessment yet"), loading (spinner + "Analyzing candidate…" while `isAnalyzingCandidate` is true), and result.
