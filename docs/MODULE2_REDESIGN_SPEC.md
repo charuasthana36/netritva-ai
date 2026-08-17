@@ -62,12 +62,34 @@ Replaces `AnalyzeCandidateTextRequest`/`CandidateAnalysisResponse` in `ai-servic
   "strengths": string[],
 
   // Derived from any "partial_fit" / "insufficient_evidence" items in
-  // competency_assessment, turned into targeted questions.
+  // competency_assessment, turned into targeted questions. The report's
+  // "Information to Validate" list is just a different rendering of these
+  // same gap entries — not a separate AI-generated field.
   "interview_probes": string[],
+
+  // Fixed 7-axis framework — locked list, always these seven, always in
+  // this order, so the radar chart and any future benchmark comparison
+  // stay consistent across candidates:
+  // Strategic Thinking, Financial Acumen, Execution Excellence,
+  // People Leadership, Stakeholder Influence, Change Leadership,
+  // Commercial Orientation
+  "leadership_competency_radar": {
+    "strategic_thinking": number,       // 0-10
+    "financial_acumen": number,
+    "execution_excellence": number,
+    "people_leadership": number,
+    "stakeholder_influence": number,
+    "change_leadership": number,
+    "commercial_orientation": number
+  },
 
   "executive_summary": string
 }
 ```
+
+**Explicitly out of this schema — consultant-entered, not AI-extracted:** Notice Period and Role Readiness. CVs essentially never state notice period; this is something the consultant knows from direct conversation with the candidate, not something to guess from a document.
+
+**Radar benchmark reference:** the report's "vs. High Performer Benchmark" line ships as a flat generic reference (8/10 across all seven axes) — explicitly labeled as a general reference point, not a real statistical benchmark. A true role/function-specific benchmark needs actual comparative data that doesn't exist yet.
 
 **Culture fit is intentionally not in this schema.** It only appears via a separate, optional path:
 
@@ -112,9 +134,10 @@ Treat as the first real build of blueprint Module 8 ("Report Builder"), not a Mo
 - Culture Fit section — only when a psychometric assessment was uploaded
 - Mandate name / Client name in the header — needs Part 2 done first
 
-**Explicitly left out:**
+**Explicitly left out (confirmed):**
 - Candidate photo — no reliable extraction, and many search practices deliberately avoid early photo exposure to reduce evaluation bias anyway
-- Competency radar "vs Success Profile Benchmark" line — needs an actual benchmark dataset per role/function that doesn't exist yet; ship the candidate's own scores without it for now
+- Candidate gender — a protected characteristic in hiring discrimination law more broadly than age; no reason to surface it on an assessment report
+- Competency radar "vs Success Profile Benchmark" line as a *real statistical comparison* — shipping instead as a flat generic reference line (see Part 1)
 
 **Build note:** the radar chart, gauges, and timeline aren't native WeWeb elements — needs an embedded charting approach. Turning the report into an actual downloadable PDF is separate infrastructure from anything built so far (no PDF-generation piece exists yet).
 
