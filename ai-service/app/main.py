@@ -83,15 +83,48 @@ class AnalyzeCandidateFileBase64Request(BaseModel):
     candidate_id: Optional[str] = None
 
 
+class MandateFit(BaseModel):
+    functional_fit_percent: float
+    industry_fit_percent: float
+    scale_fit_percent: float
+    leadership_fit_percent: float
+    overall_match_percent: float
+
+
+class CompetencyAssessmentItem(BaseModel):
+    competency: str
+    classification: str
+    evidence: str
+
+
+class CareerStability(BaseModel):
+    average_tenure_years: Optional[float] = None
+    job_changes_last_5_years: Optional[int] = None
+    assessment: str
+
+
+class LeadershipCompetencyRadar(BaseModel):
+    strategic_thinking: float
+    financial_acumen: float
+    execution_excellence: float
+    people_leadership: float
+    stakeholder_influence: float
+    change_leadership: float
+    commercial_orientation: float
+
+
 class CandidateAnalysisResponse(BaseModel):
     candidate_name: str
-    jd_match_percent: float
+    age: Optional[str] = None
+    mandate_fit: MandateFit
     confidence: str
     leadership_indicators: list[str]
-    competency_match: list[str]
-    competency_gaps: list[str]
+    competency_assessment: list[CompetencyAssessmentItem]
+    career_stability: CareerStability
+    track_record_of_delivery: list[str]
     strengths: list[str]
-    risks: list[str]
+    interview_probes: list[str]
+    leadership_competency_radar: LeadershipCompetencyRadar
     executive_summary: str
 
 
@@ -227,7 +260,7 @@ def _persist_candidate_analysis(mandate_id: str, candidate_id: str, result: dict
 
     client = create_client(settings.supabase_url, settings.supabase_service_key)
     client.table("mandate_candidates").update(
-        {"ai_analysis": result, "match_score": result.get("jd_match_percent")}
+        {"ai_analysis": result, "match_score": result.get("mandate_fit", {}).get("overall_match_percent")}
     ).eq("mandate_id", mandate_id).eq("candidate_id", candidate_id).execute()
 
 

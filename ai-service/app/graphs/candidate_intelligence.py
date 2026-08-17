@@ -22,19 +22,60 @@ from app.config import settings
 
 SYSTEM_PROMPT = """You are the Candidate Intelligence Engine inside Netritva.AI, an AI operating system for executive search consultants.
 Given a job description and a candidate's CV/resume/bio, assess how well the candidate fits the role, the way a senior executive search consultant would.
+
+Ground every claim in what the CV and JD actually say. Where the CV genuinely does not provide enough evidence to judge something, say so explicitly (classification "insufficient_evidence") rather than guessing — this is a real, valid, and expected answer, not a failure. Never infer or estimate a candidate's age — only report it if the CV states it verbatim, and never let it affect any score.
+
 Respond ONLY with valid JSON, no preamble, no markdown fences, matching exactly this schema:
 {
   "candidate_name": string (best guess from the CV; "Unknown" if it genuinely cannot be determined),
-  "jd_match_percent": number (0-100, your best-judgment overall fit against this specific role),
-  "confidence": "High" | "Medium" | "Low" (your confidence in this assessment given how much detail the CV and JD actually provide),
+  "age": string or null (ONLY if the CV explicitly states an age or date of birth; null otherwise — never infer),
+
+  "mandate_fit": {
+    "functional_fit_percent": number (0-100, how well the candidate's functional background matches the role),
+    "industry_fit_percent": number (0-100, how well their industry background matches),
+    "scale_fit_percent": number (0-100, how well the scale of what they've run — revenue, team size, org size — matches the mandate's scale),
+    "leadership_fit_percent": number (0-100, how well their leadership level/scope matches what's required),
+    "overall_match_percent": number (0-100, your overall judgment — should be consistent with, but need not be a simple average of, the four sub-scores above)
+  },
+
+  "confidence": "High" | "Medium" | "Low" (your confidence in this whole assessment given how much detail the CV and JD actually provide),
+
   "leadership_indicators": string[] (3-6 short phrases citing concrete evidence of leadership scope from the CV — team size led, P&L/budget owned, org scale, board exposure, etc.),
-  "competency_match": string[] (3-6 short phrases: competencies the JD calls for that this candidate clearly demonstrates),
-  "competency_gaps": string[] (0-4 short phrases: competencies the JD calls for that are not clearly evidenced in the CV — empty array if none),
+
+  "competency_assessment": [
+    {
+      "competency": string (a specific skill/requirement drawn from the JD),
+      "classification": "confirmed_match" | "partial_fit" | "confirmed_gap" | "insufficient_evidence",
+      "evidence": string (cite the specific CV content behind this classification, or state plainly what's missing — under 20 words)
+    }
+    ... (cover 6-10 of the JD's most important requirements)
+  ],
+
+  "career_stability": {
+    "average_tenure_years": number or null (average years per role, computed from the CV's own dates; null if dates aren't clear enough to compute),
+    "job_changes_last_5_years": number or null (count of role changes in the last 5 years; null if not determinable),
+    "assessment": string (one short sentence characterizing the pattern — e.g. "Stable tenure, no red flags" or "Frequent moves early career, stabilized since 2018")
+  },
+
+  "track_record_of_delivery": string[] (3-5 short phrases citing specific, evidenced achievements from the CV — quantified where the CV provides numbers),
+
   "strengths": string[] (3-5 short phrases on what makes this candidate stand out for this specific role),
-  "risks": string[] (2-4 short phrases a consultant should probe at interview — vague tenure, unexplained gaps, scale mismatch, over/under-qualification, etc.),
+
+  "interview_probes": string[] (3-5 targeted interview questions, each one derived from a specific "partial_fit" or "insufficient_evidence" item above — phrase as an actual question to ask),
+
+  "leadership_competency_radar": {
+    "strategic_thinking": number (0-10),
+    "financial_acumen": number (0-10),
+    "execution_excellence": number (0-10),
+    "people_leadership": number (0-10),
+    "stakeholder_influence": number (0-10),
+    "change_leadership": number (0-10),
+    "commercial_orientation": number (0-10)
+  },
+
   "executive_summary": string (2-3 sentence narrative assessment, written the way a search consultant would present this candidate to a client)
 }
-Keep every bullet phrase concise (under 14 words). Base every claim on what the CV and JD actually contain — do not invent specifics, but do apply reasonable executive-search judgment to reach jd_match_percent and the executive_summary."""
+Keep every bullet phrase concise. Do not invent specifics the CV doesn't support, but do apply reasonable executive-search judgment to reach the numeric scores and the executive_summary."""
 
 
 class CandidateIntelligenceState(TypedDict):
@@ -48,10 +89,11 @@ def _assess(state: CandidateIntelligenceState) -> CandidateIntelligenceState:
 
     response = client.messages.create(
         model=settings.anthropic_model,
-        # Long, detailed CVs (senior candidates especially) need real room —
-        # a limit that's too tight truncates the response mid-JSON, which
-        # used to crash with an unhandled JSON parse error.
-        max_tokens=3000,
+        # The redesigned schema (per-competency evidence, radar scores,
+        # career stability, interview probes) is meaningfully more verbose
+        # than before — sized generously since we've already hit one real
+        # truncation crash from underestimating this once.
+        max_tokens=4500,
         system=SYSTEM_PROMPT,
         messages=[
             {
