@@ -89,11 +89,12 @@ def _assess(state: CandidateIntelligenceState) -> CandidateIntelligenceState:
 
     response = client.messages.create(
         model=settings.anthropic_model,
-        # The redesigned schema (per-competency evidence, radar scores,
-        # career stability, interview probes) is meaningfully more verbose
-        # than before — sized generously since we've already hit one real
-        # truncation crash from underestimating this once.
-        max_tokens=4500,
+        # The redesigned schema (per-competency evidence across up to 10
+        # items, radar scores, career stability, interview probes) is
+        # meaningfully more verbose than before. 4500 still truncated on a
+        # detailed real CV — sized well above what's been observed needed,
+        # since output length varies between calls even for similar input.
+        max_tokens=8000,
         system=SYSTEM_PROMPT,
         messages=[
             {
