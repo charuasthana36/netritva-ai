@@ -88,43 +88,65 @@ class MandateFit(BaseModel):
     industry_fit_percent: float
     scale_fit_percent: float
     leadership_fit_percent: float
+    # Computed deterministically (weighted average of the four sub-scores
+    # above) in candidate_intelligence.py — never asked of the LLM directly,
+    # so this always mathematically reconciles with its own parts.
     overall_match_percent: float
 
 
 class CompetencyAssessmentItem(BaseModel):
-    competency: str
+    requirement: str
     classification: str
     evidence: str
+    source: str = "CV"
 
 
 class CareerStability(BaseModel):
     average_tenure_years: Optional[float] = None
     job_changes_last_5_years: Optional[int] = None
     assessment: str
+    # Computed deterministically from the two fields above via fixed rules
+    # (see _career_pattern in candidate_intelligence.py) — a label, not a
+    # second free-text LLM judgment call.
+    pattern: str
 
 
-class LeadershipCompetencyRadar(BaseModel):
-    strategic_thinking: float
-    financial_acumen: float
-    execution_excellence: float
-    people_leadership: float
-    stakeholder_influence: float
-    change_leadership: float
-    commercial_orientation: float
+class InterviewProbe(BaseModel):
+    requirement: str
+    probe: str
+
+
+class LeadershipDimension(BaseModel):
+    dimension: str
+    level: str
+    evidence: str
+
+
+class LeadershipProfile(BaseModel):
+    strategist: list[LeadershipDimension]
+    executioner: list[LeadershipDimension]
 
 
 class CandidateAnalysisResponse(BaseModel):
     candidate_name: str
     age: Optional[str] = None
     mandate_fit: MandateFit
-    confidence: str
+    # Computed deterministically from mandate_fit.overall_match_percent via
+    # fixed thresholds (Strong/Good/Potential/Limited Match) — the AI never
+    # says "Hire"; that call stays with the consultant.
+    recommendation: str
+    # Computed deterministically from competency_assessment (share of
+    # confirmed_match + partial_fit items) — a real, traceable number
+    # rather than the LLM self-reporting how confident it feels.
+    evidence_coverage_percent: float
+    evidence_confidence: str
     leadership_indicators: list[str]
     competency_assessment: list[CompetencyAssessmentItem]
     career_stability: CareerStability
     track_record_of_delivery: list[str]
     strengths: list[str]
-    interview_probes: list[str]
-    leadership_competency_radar: LeadershipCompetencyRadar
+    interview_probes: list[InterviewProbe]
+    leadership_profile: LeadershipProfile
     executive_summary: str
 
 
