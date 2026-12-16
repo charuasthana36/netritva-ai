@@ -2,6 +2,7 @@ import io
 import json
 import os
 import re
+import time
 from datetime import datetime
 
 import matplotlib.pyplot as plt
@@ -318,8 +319,14 @@ def extract_text_from_upload(uploaded_file) -> str:
 
 
 # ---------------------------------------------------------------------------
-# GEMINI STRUCTURED ASSESSMENT
+# GEMINI STRUCTURED ASSESSMENT (WITH AUTO-RETRY & MODEL FALLBACK)
 # ---------------------------------------------------------------------------
+FALLBACK_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+]
+
 ASSESSMENT_SCHEMA = {
     "type": "OBJECT",
     "properties": {
@@ -398,16 +405,32 @@ CANDIDATE CV / BIO:
 {cv_text[:18000]}
 {transcript_block}
 """
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=ASSESSMENT_SCHEMA,
-            temperature=0.2,
-        ),
-    )
-    return json.loads(response.text)
+
+    last_error = None
+    for model_name in FALLBACK_MODELS:
+        for _ in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=ASSESSMENT_SCHEMA,
+                        temperature=0.2,
+                    ),
+                )
+                return json.loads(response.text)
+            except Exception as exc:
+                last_error = exc
+                err_str = str(exc)
+                if "503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str:
+                    time.sleep(2)
+                    continue
+                raise
+
+    raise RuntimeError(
+        "Gemini servers are experiencing a brief traffic spike. Please wait 15 seconds and click Run Candidate Intelligence Assessment again."
+    ) from last_error
 
 
 # ---------------------------------------------------------------------------
