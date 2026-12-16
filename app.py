@@ -42,12 +42,11 @@ st.markdown(
         letter-spacing: -0.02em !important;
     }
 
-    /* High-Contrast Labels & Body Text */
     label, [data-testid="stWidgetLabel"] p, .stMarkdown p, .stMarkdown li {
         color: #000209 !important;
         font-family: 'Wix Madefor Text', sans-serif !important;
-        font-size: 15px !important;
-        line-height: 1.6 !important;
+        font-size: 14.5px !important;
+        line-height: 1.55 !important;
     }
 
     /* Top Brand Strip */
@@ -55,8 +54,8 @@ st.markdown(
         background: linear-gradient(135deg, #F5F7FC 0%, #FFFFFF 65%, #FFF4ED 100%);
         border: 1px solid #E2E8F0;
         border-radius: 14px;
-        padding: 26px 30px;
-        margin-bottom: 18px;
+        padding: 24px 28px;
+        margin-bottom: 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -69,15 +68,15 @@ st.markdown(
         gap: 16px;
     }
     .monogram-badge {
-        width: 48px;
-        height: 48px;
+        width: 46px;
+        height: 46px;
         background-color: #001350;
         border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-family: 'Wix Madefor Display', sans-serif;
-        font-size: 24px;
+        font-size: 23px;
         font-weight: 700;
         color: #FFFFFF;
         position: relative;
@@ -94,7 +93,7 @@ st.markdown(
     }
     .brand-wordmark {
         font-family: 'Wix Madefor Display', sans-serif;
-        font-size: 28px;
+        font-size: 27px;
         font-weight: 600;
         letter-spacing: -0.02em;
         color: #000209;
@@ -107,13 +106,13 @@ st.markdown(
         font-family: 'Wix Madefor Text', sans-serif;
         font-size: 13px;
         color: #475569;
-        margin-top: 4px;
+        margin-top: 3px;
     }
     .status-pill {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 7px 16px;
+        padding: 6px 15px;
         border: 1px solid #000209;
         border-radius: 9999px;
         font-size: 12.5px;
@@ -132,10 +131,10 @@ st.markdown(
     .privacy-strip {
         background-color: #F8FAFC;
         border-left: 3px solid #FF5D00;
-        padding: 11px 16px;
+        padding: 10px 16px;
         font-size: 13.5px;
         color: #000209;
-        margin-bottom: 24px;
+        margin-bottom: 22px;
         border-radius: 0 8px 8px 0;
     }
 
@@ -144,7 +143,7 @@ st.markdown(
         background-color: #FAFBFD !important;
         border: 1.5px dashed #CBD5E1 !important;
         border-radius: 12px !important;
-        padding: 16px !important;
+        padding: 14px !important;
     }
     [data-testid="stFileUploaderDropzone"] small,
     [data-testid="stFileUploaderDropzone"] div {
@@ -178,8 +177,8 @@ st.markdown(
         border: 1px solid #CBD5E1 !important;
         border-radius: 12px !important;
         font-family: 'Wix Madefor Text', sans-serif !important;
-        font-size: 14.5px !important;
-        padding: 14px !important;
+        font-size: 14px !important;
+        padding: 12px !important;
     }
     textarea:focus {
         border-color: #001350 !important;
@@ -189,14 +188,13 @@ st.markdown(
         color: #94A3B8 !important;
     }
 
-    /* Optional Transcript Box */
     .transcript-box-header {
         font-family: 'Wix Madefor Display', sans-serif;
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 600;
         color: #001350;
-        margin-top: 10px;
-        margin-bottom: 6px;
+        margin-top: 8px;
+        margin-bottom: 4px;
     }
 
     /* Pill Primary Button matching charuasthana.com */
@@ -208,9 +206,9 @@ st.markdown(
         font-size: 15px !important;
         border: 1px solid #001350 !important;
         border-radius: 9999px !important;
-        padding: 0.65rem 2rem !important;
+        padding: 0.6rem 2rem !important;
         transition: all 0.2s ease !important;
-        margin-top: 8px !important;
+        margin-top: 6px !important;
     }
     .stButton > button:hover {
         background-color: #FF5D00 !important;
@@ -224,7 +222,7 @@ st.markdown(
         color: #000209 !important;
         border: 1px solid #000209 !important;
         border-radius: 9999px !important;
-        padding: 0.5rem 1.5rem !important;
+        padding: 0.45rem 1.4rem !important;
         font-family: 'Wix Madefor Text', sans-serif !important;
         font-weight: 500 !important;
     }
@@ -234,21 +232,21 @@ st.markdown(
         border-color: #001350 !important;
     }
 
-    /* Assessment Output Cards */
+    /* Executive Takeaway Card */
     .exec-summary-card {
         background-color: #F8FAFC;
         border: 1px solid #E2E8F0;
         border-left: 4px solid #001350;
         border-radius: 12px;
-        padding: 22px 24px;
-        margin: 16px 0 24px 0;
+        padding: 16px 20px;
+        margin: 14px 0 22px 0;
         color: #000209;
-        font-size: 15.5px;
-        line-height: 1.65;
+        font-size: 15px;
+        line-height: 1.55;
     }
     .verdict-pill {
         display: inline-block;
-        padding: 5px 16px;
+        padding: 4px 15px;
         background-color: #FFF4ED;
         border: 1px solid #FF5D00;
         color: #000209;
@@ -266,6 +264,74 @@ st.markdown(
         border-radius: 9999px;
         margin-left: 8px;
     }
+
+    /* Clean Competency Matrix Table */
+    .score-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+        font-size: 13.5px;
+    }
+    .score-table th {
+        background-color: #001350;
+        color: #FFFFFF;
+        text-align: left;
+        padding: 9px 12px;
+        font-weight: 600;
+        font-family: 'Wix Madefor Display', sans-serif;
+    }
+    .score-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #E2E8F0;
+        color: #000209;
+        vertical-align: top;
+    }
+    .score-badge {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 9999px;
+        font-weight: 700;
+        font-size: 12.5px;
+        white-space: nowrap;
+    }
+    .score-high {
+        background-color: #FFF4ED;
+        color: #FF5D00;
+        border: 1px solid #FF5D00;
+    }
+    .score-mid {
+        background-color: #EEF2FF;
+        color: #001350;
+        border: 1px solid #CBD5E1;
+    }
+
+    /* Signal Columns */
+    .signal-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        height: 100%;
+    }
+    .signal-title {
+        font-family: 'Wix Madefor Display', sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        color: #001350;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid #F1F5F9;
+    }
+    .signal-card ul {
+        padding-left: 18px;
+        margin: 0;
+    }
+    .signal-card li {
+        margin-bottom: 8px;
+        font-size: 13.8px !important;
+        line-height: 1.45 !important;
+    }
+
     [data-testid="stMetricValue"] {
         color: #001350 !important;
         font-family: 'Wix Madefor Display', sans-serif !important;
@@ -280,9 +346,9 @@ st.markdown(
     .netritva-footer {
         background-color: #001350;
         color: #FFFFFF;
-        padding: 22px 28px;
+        padding: 20px 26px;
         border-radius: 12px;
-        margin-top: 44px;
+        margin-top: 40px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -319,7 +385,7 @@ def extract_text_from_upload(uploaded_file) -> str:
 
 
 # ---------------------------------------------------------------------------
-# GEMINI STRUCTURED ASSESSMENT (WITH AUTO-RETRY & MODEL FALLBACK)
+# GEMINI STRUCTURED ASSESSMENT (CRISP EXECUTIVE OUTPUT + FALLBACK)
 # ---------------------------------------------------------------------------
 FALLBACK_MODELS = [
     "gemini-3.5-flash-lite",
@@ -349,10 +415,11 @@ ASSESSMENT_SCHEMA = {
                 "type": "OBJECT",
                 "properties": {
                     "pillar": {"type": "STRING"},
-                    "score": {"type": "INTEGER"},
-                    "evidence": {"type": "STRING"},
+                    "candidate_score": {"type": "INTEGER"},
+                    "jd_benchmark": {"type": "INTEGER"},
+                    "signal": {"type": "STRING"},
                 },
-                "required": ["pillar", "score", "evidence"],
+                "required": ["pillar", "candidate_score", "jd_benchmark", "signal"],
             },
         },
         "key_strengths": {"type": "ARRAY", "items": {"type": "STRING"}},
@@ -378,25 +445,30 @@ def run_gemini_assessment(api_key: str, jd_text: str, cv_text: str, transcript_t
     transcript_block = ""
     if transcript_text.strip():
         transcript_block = f"""
-INTERVIEW TRANSCRIPT / ASSESSMENT NOTES (Triangulate behavioral signals, leadership depth, and red flags from this transcript alongside the CV):
+INTERVIEW TRANSCRIPT / NOTES:
 {transcript_text[:18000]}
 """
 
     prompt = f"""
-You are the Netritva.AI Candidate Intelligence Engine—an executive search and leadership assessment advisor.
-Evaluate the Candidate CV{" and Interview Transcript" if transcript_text.strip() else ""} strictly against the Job Description below.
+You are the Netritva.AI Candidate Intelligence Engine—an executive search advisor.
+Evaluate the Candidate CV{" and Interview Transcript" if transcript_text.strip() else ""} against the Job Description.
 
-Rules:
-- Be objective, evidence-based, and avoid inflated scores or generic buzzwords.
-- Score `overall_match_score` from 0 to 100.
-- Evaluate exactly these 5 leadership & role pillars (score each 0 to 100) in `competencies`:
-  1. Domain & Functional Depth
-  2. Strategic & Commercial Acumen
-  3. Leadership & Stakeholder Influence
-  4. Transformation & Execution Track Record
-  5. Role Scope & Scale Alignment
-- Provide 3 to 4 crisp, evidence-backed items each for `key_strengths`, `gaps_and_risks`, and tailored behavioral `interview_questions` (or follow-up deep-dive probes if an interview transcript is already provided).
-- If the CV is anonymized, set `candidate_name` to "Candidate (Anonymized)".
+STRICT BREVITY & VISUAL CLARITY RULES (NO WALLS OF TEXT):
+1. `executive_summary`: Maximum 2 crisp sentences (under 45 words total). State current scale/pedigree and the single biggest fit vs. gap takeaway.
+2. `competencies`: Evaluate these exact 5 pillars with differentiated scores (0-100) so strengths and gaps clearly contrast:
+   - "Domain Depth"
+   - "Commercial Acumen"
+   - "Stakeholder Influence"
+   - "Execution & Change"
+   - "Role Scope Fit"
+   For each pillar:
+   - `candidate_score`: realistic score (e.g., 55 to 95—do not cluster all scores around 85).
+   - `jd_benchmark`: target threshold required by this specific JD (typically 75 to 90).
+   - `signal`: ONE crisp phrase (maximum 11 words) citing concrete proof or gap.
+3. `key_strengths`: Exactly 3 bullets, maximum 14 words each.
+4. `gaps_and_risks`: Exactly 3 bullets, maximum 14 words each.
+5. `interview_questions`: Exactly 3 sharp panel questions, maximum 18 words each.
+6. If the CV is anonymized, set `candidate_name` to "Candidate (Anonymized)".
 
 JOB DESCRIPTION:
 {jd_text[:18000]}
@@ -434,48 +506,78 @@ CANDIDATE CV / BIO:
 
 
 # ---------------------------------------------------------------------------
-# COMPETENCY CHART & BRANDED EXECUTIVE PDF (#001350 + #FF5D00 + #000209)
+# 5-AXIS EXECUTIVE RADAR CHART (CANDIDATE VS. JD BENCHMARK)
 # ---------------------------------------------------------------------------
-def build_competency_chart(competencies: list) -> bytes:
+def build_radar_chart(competencies: list) -> bytes:
     labels = [c["pillar"] for c in competencies]
-    scores = [c["score"] for c in competencies]
+    cand_scores = [c["candidate_score"] for c in competencies]
+    bench_scores = [c["jd_benchmark"] for c in competencies]
 
-    fig, ax = plt.subplots(figsize=(6.4, 2.7), dpi=180)
+    num_vars = len(labels)
+    angles = np.linspace(0, 2 * np.pi, num_vars, endpoint=False).tolist()
+    angles += angles[:1]
+    cand_plot = cand_scores + cand_scores[:1]
+    bench_plot = bench_scores + bench_scores[:1]
+
+    fig, ax = plt.subplots(figsize=(5.0, 4.2), dpi=200, subplot_kw=dict(polar=True))
     fig.patch.set_facecolor("#FFFFFF")
-    ax.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FAFBFD")
 
-    y_pos = np.arange(len(labels))
-    bar_colors = ["#FF5D00" if s >= 80 else "#001350" for s in scores]
-    bars = ax.barh(y_pos, scores, color=bar_colors, height=0.5)
-    ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=8.5, color="#000209", fontweight="bold")
-    ax.invert_yaxis()
-    ax.set_xlim(0, 114)
-    ax.xaxis.set_visible(False)
-    for spine in ["top", "right", "bottom"]:
-        ax.spines[spine].set_visible(False)
-    ax.spines["left"].set_color("#CBD5E1")
+    ax.set_theta_offset(np.pi / 2)
+    ax.set_theta_direction(-1)
+    ax.set_ylim(0, 105)
+    ax.set_yticks([25, 50, 75, 100])
+    ax.set_yticklabels(["25", "50", "75", "100"], fontsize=7, color="#94A3B8")
+    ax.yaxis.grid(True, color="#E2E8F0", linestyle="-", linewidth=0.8)
+    ax.xaxis.grid(True, color="#E2E8F0", linestyle="-", linewidth=0.8)
+    ax.spines["polar"].set_color("#CBD5E1")
 
-    for bar, score in zip(bars, scores):
-        ax.text(
-            score + 2,
-            bar.get_y() + bar.get_height() / 2,
-            f"{score}/100",
-            va="center",
-            ha="left",
-            fontsize=8.5,
-            color="#000209",
-            fontweight="bold",
-        )
+    ax.set_xticks(angles[:-1])
+    ax.set_xticklabels(labels, fontsize=8.5, fontweight="bold", color="#000209")
+    ax.tick_params(axis="x", pad=12)
+
+    # JD Benchmark polygon (#001350 dashed)
+    ax.plot(
+        angles,
+        bench_plot,
+        color="#001350",
+        linewidth=1.6,
+        linestyle="--",
+        label="JD Benchmark",
+    )
+    ax.fill(angles, bench_plot, color="#001350", alpha=0.06)
+
+    # Candidate Score polygon (#FF5D00 solid)
+    ax.plot(
+        angles,
+        cand_plot,
+        color="#FF5D00",
+        linewidth=2.3,
+        marker="o",
+        markersize=5.5,
+        label="Candidate Fit",
+    )
+    ax.fill(angles, cand_plot, color="#FF5D00", alpha=0.20)
+
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.10),
+        ncol=2,
+        frameon=False,
+        fontsize=8.5,
+    )
 
     plt.tight_layout()
     buf = io.BytesIO()
-    plt.savefig(buf, format="png", bbox_inches="tight")
+    plt.savefig(buf, format="png", bbox_inches="tight", pad_inches=0.15)
     plt.close(fig)
     buf.seek(0)
     return buf.read()
 
 
+# ---------------------------------------------------------------------------
+# SINGLE-PAGE BRANDED EXECUTIVE PDF (#001350 + #FF5D00 + #000209)
+# ---------------------------------------------------------------------------
 def clean_pdf_text(text: str) -> str:
     replacements = {
         "\u2014": "-",
@@ -495,120 +597,145 @@ def clean_pdf_text(text: str) -> str:
 class NetritvaPDF(FPDF):
     def header(self):
         self.set_fill_color(0, 19, 80)
-        self.rect(14, 10, 11, 11, style="F")
+        self.rect(12, 9, 10, 10, style="F")
         self.set_fill_color(255, 93, 0)
-        self.rect(22.2, 18.2, 1.8, 1.8, style="F")
+        self.rect(19.5, 16.5, 1.6, 1.6, style="F")
 
-        self.set_xy(14, 11.2)
-        self.set_font("Helvetica", "B", 13)
+        self.set_xy(12, 10)
+        self.set_font("Helvetica", "B", 12)
         self.set_text_color(255, 255, 255)
-        self.cell(11, 9, "N", align="C")
+        self.cell(10, 8, "N", align="C")
 
-        self.set_xy(28, 10.2)
-        self.set_font("Helvetica", "B", 14)
+        self.set_xy(25, 9.2)
+        self.set_font("Helvetica", "B", 13)
         self.set_text_color(0, 2, 9)
-        self.cell(31, 6, "NETRITVA", ln=0)
+        self.cell(28, 5.5, "NETRITVA", ln=0)
         self.set_text_color(255, 93, 0)
-        self.cell(12, 6, ".AI", ln=1)
+        self.cell(11, 5.5, ".AI", ln=1)
 
-        self.set_xy(28, 16.2)
-        self.set_font("Helvetica", "", 7.5)
+        self.set_xy(25, 14.8)
+        self.set_font("Helvetica", "", 7.2)
         self.set_text_color(71, 85, 105)
-        self.cell(110, 4, "CANDIDATE INTELLIGENCE ENGINE  |  CHARU ASTHANA", ln=1)
+        self.cell(110, 4, "CANDIDATE INTELLIGENCE BRIEF  |  CHARU ASTHANA", ln=1)
 
         self.set_draw_color(226, 232, 240)
-        self.line(14, 24, 196, 24)
-        self.ln(8)
+        self.line(12, 21.5, 198, 21.5)
 
     def footer(self):
-        self.set_y(-14)
+        self.set_y(-12)
         self.set_fill_color(0, 19, 80)
-        self.rect(14, self.get_y(), 182, 8, style="F")
+        self.rect(12, self.get_y(), 186, 7.5, style="F")
         self.set_font("Helvetica", "", 7.5)
         self.set_text_color(255, 255, 255)
         date_str = datetime.now().strftime("%d %b %Y")
         self.cell(
             0,
-            8,
-            f"Netritva.AI  |  charuasthana.com  |  {date_str}  |  Page {self.page_no()}",
+            7.5,
+            f"Netritva.AI  |  charuasthana.com  |  {date_str}  |  Confidential Executive Brief",
             align="C",
         )
 
 
 def generate_pdf_report(result: dict, chart_bytes: bytes, has_transcript: bool = False) -> bytes:
     pdf = NetritvaPDF()
-    pdf.set_auto_page_break(auto=True, margin=18)
+    pdf.set_auto_page_break(auto=False)
     pdf.add_page()
 
+    # Candidate Header Banner
     pdf.set_fill_color(245, 247, 252)
     pdf.set_draw_color(226, 232, 240)
-    pdf.rect(14, 28, 182, 24, style="DF")
+    pdf.rect(12, 24.5, 186, 18, style="DF")
 
-    pdf.set_xy(18, 31)
-    pdf.set_font("Helvetica", "B", 14)
+    pdf.set_xy(16, 26.5)
+    pdf.set_font("Helvetica", "B", 12.5)
     pdf.set_text_color(0, 2, 9)
-    pdf.cell(125, 7, clean_pdf_text(result["candidate_name"]), ln=0)
+    pdf.cell(132, 6, clean_pdf_text(result["candidate_name"]), ln=0)
 
-    pdf.set_xy(150, 31)
+    pdf.set_xy(154, 26.5)
     pdf.set_fill_color(255, 93, 0)
     pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "B", 10)
-    pdf.cell(41, 8, f"MATCH: {result['overall_match_score']}%", align="C", fill=True, ln=1)
+    pdf.set_font("Helvetica", "B", 9.5)
+    pdf.cell(40, 7, f"MATCH: {result['overall_match_score']}%", align="C", fill=True, ln=1)
 
-    basis_label = "CV + Interview Transcript" if has_transcript else "CV vs. JD"
-    pdf.set_xy(18, 40)
-    pdf.set_font("Helvetica", "", 9.5)
+    basis_label = "CV + Interview" if has_transcript else "CV vs. JD"
+    pdf.set_xy(16, 33.8)
+    pdf.set_font("Helvetica", "", 8.8)
     pdf.set_text_color(0, 19, 80)
     pdf.cell(
-        172,
-        6,
+        176,
+        5.5,
         clean_pdf_text(
             f"Role: {result['target_role']}   |   Verdict: {result['verdict']}   |   Basis: {basis_label}"
         ),
         ln=1,
     )
-    pdf.ln(7)
 
-    pdf.set_font("Helvetica", "B", 11)
+    # Executive Takeaway (Compact Box)
+    pdf.set_xy(12, 45.5)
+    pdf.set_font("Helvetica", "B", 9.5)
     pdf.set_text_color(0, 19, 80)
-    pdf.cell(0, 7, "EXECUTIVE ASSESSMENT SUMMARY", ln=1)
-    pdf.set_font("Helvetica", "", 9.5)
+    pdf.cell(0, 5, "EXECUTIVE TAKEAWAY", ln=1)
+    pdf.set_x(12)
+    pdf.set_font("Helvetica", "", 8.8)
     pdf.set_text_color(0, 2, 9)
-    pdf.multi_cell(0, 5.2, clean_pdf_text(result["executive_summary"]))
-    pdf.ln(4)
+    pdf.multi_cell(186, 4.3, clean_pdf_text(result["executive_summary"]))
 
-    pdf.set_font("Helvetica", "B", 11)
-    pdf.set_text_color(0, 19, 80)
-    pdf.cell(0, 7, "LEADERSHIP & COMPETENCY SCORECARD", ln=1)
+    # Visual Radar Chart (Left) + Competency Table (Right)
+    row_y = pdf.get_y() + 3
     chart_stream = io.BytesIO(chart_bytes)
-    pdf.image(chart_stream, x=14, w=182)
-    pdf.ln(3)
+    pdf.image(chart_stream, x=12, y=row_y, w=78)
 
-    for comp in result["competencies"]:
-        pdf.set_font("Helvetica", "B", 9)
-        pdf.set_text_color(0, 19, 80)
-        pdf.cell(0, 5, clean_pdf_text(f"{comp['pillar']} ({comp['score']}/100)"), ln=1)
-        pdf.set_font("Helvetica", "", 8.8)
+    table_x = 93
+    pdf.set_xy(table_x, row_y)
+    pdf.set_fill_color(0, 19, 80)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.cell(36, 6, "  Pillar", fill=True)
+    pdf.cell(18, 6, "Score", align="C", fill=True)
+    pdf.cell(51, 6, "  Key Signal", fill=True, ln=1)
+
+    curr_y = row_y + 6
+    for idx, comp in enumerate(result["competencies"]):
+        fill_bg = idx % 2 == 1
+        pdf.set_fill_color(248, 250, 252) if fill_bg else pdf.set_fill_color(255, 255, 255)
+        pdf.set_xy(table_x, curr_y)
+        pdf.set_font("Helvetica", "B", 7.8)
         pdf.set_text_color(0, 2, 9)
-        pdf.multi_cell(0, 4.6, clean_pdf_text(comp["evidence"]))
-        pdf.ln(1.5)
+        pdf.cell(36, 10.5, clean_pdf_text(f"  {comp['pillar']}"), border="B", fill=True)
 
-    pdf.ln(2)
+        score_str = f"{comp['candidate_score']}/{comp['jd_benchmark']}"
+        if comp["candidate_score"] >= comp["jd_benchmark"]:
+            pdf.set_text_color(255, 93, 0)
+        else:
+            pdf.set_text_color(0, 19, 80)
+        pdf.set_font("Helvetica", "B", 8)
+        pdf.cell(18, 10.5, score_str, align="C", border="B", fill=True)
 
-    def write_bullet_section(title: str, items: list):
-        pdf.set_font("Helvetica", "B", 11)
-        pdf.set_text_color(0, 19, 80)
-        pdf.cell(0, 7, title, ln=1)
-        pdf.set_font("Helvetica", "", 9.2)
+        pdf.set_font("Helvetica", "", 7.5)
         pdf.set_text_color(0, 2, 9)
-        for item in items:
-            pdf.multi_cell(0, 5, clean_pdf_text(f"  -  {item}"))
-            pdf.ln(1)
+        sig = clean_pdf_text(comp["signal"])[:62]
+        pdf.cell(51, 10.5, f"  {sig}", border="B", fill=True, ln=1)
+        curr_y += 10.5
+
+    # Bottom Section: Strengths, Risks & Probes
+    sec_y = max(row_y + 66, curr_y + 4)
+    pdf.set_y(sec_y)
+
+    def write_compact_block(title: str, items: list):
+        pdf.set_x(12)
+        pdf.set_font("Helvetica", "B", 9.5)
+        pdf.set_text_color(0, 19, 80)
+        pdf.cell(186, 5.5, title, ln=1)
+        pdf.set_font("Helvetica", "", 8.4)
+        pdf.set_text_color(0, 2, 9)
+        for item in items[:3]:
+            pdf.set_x(14)
+            pdf.multi_cell(184, 4.2, clean_pdf_text(f"-  {item}"))
         pdf.ln(2)
 
-    write_bullet_section("KEY ALIGNED STRENGTHS", result["key_strengths"])
-    write_bullet_section("GAPS & DILIGENCE RISKS", result["gaps_and_risks"])
-    write_bullet_section("RECOMMENDED PANEL INTERVIEW PROBES", result["interview_questions"])
+    write_compact_block("KEY ALIGNED STRENGTHS", result["key_strengths"])
+    write_compact_block("GAPS & DILIGENCE RISKS", result["gaps_and_risks"])
+    write_compact_block("PANEL INTERVIEW PROBES", result["interview_questions"])
 
     return bytes(pdf.output())
 
@@ -646,7 +773,7 @@ with col1:
     jd_file = st.file_uploader("Upload JD (PDF or DOCX)", type=["pdf", "docx"], key="jd_up")
     jd_paste = st.text_area(
         "Or paste Job Description text",
-        height=200,
+        height=180,
         placeholder="Paste role mandate, scope, and key requirements...",
     )
 
@@ -655,7 +782,7 @@ with col2:
     cv_file = st.file_uploader("Upload Candidate CV (PDF or DOCX)", type=["pdf", "docx"], key="cv_up")
     cv_paste = st.text_area(
         "Or paste Candidate CV / Executive Bio",
-        height=200,
+        height=180,
         placeholder="Paste anonymized candidate career summary and achievements...",
     )
 
@@ -671,7 +798,7 @@ with col2:
         )
         transcript_paste = st.text_area(
             "Or paste Interview Transcript / Panel Notes",
-            height=150,
+            height=130,
             placeholder="Paste anonymized conversation transcript or structured interview responses...",
         )
 
@@ -694,13 +821,13 @@ if run_clicked:
         if not jd_content or not cv_content:
             st.warning("Please provide both a Job Description and a Candidate CV (via upload or pasted text).")
         else:
-            with st.spinner("Synthesizing competency alignment and generating executive scorecard..."):
+            with st.spinner("Synthesizing leadership signals and generating executive brief..."):
                 try:
                     assessment = run_gemini_assessment(
                         api_key, jd_content, cv_content, transcript_content
                     )
                     has_tr = bool(transcript_content.strip())
-                    chart_png = build_competency_chart(assessment["competencies"])
+                    chart_png = build_radar_chart(assessment["competencies"])
                     pdf_bytes = generate_pdf_report(assessment, chart_png, has_transcript=has_tr)
                     st.session_state["assessment"] = assessment
                     st.session_state["chart_png"] = chart_png
@@ -727,33 +854,72 @@ if "assessment" in st.session_state:
         st.metric("Overall JD Match", f"{res['overall_match_score']}%")
         safe_slug = re.sub(r"[^a-zA-Z0-9_-]", "_", res["candidate_name"])[:30]
         st.download_button(
-            label="Download Executive PDF",
+            label="Download 1-Page Executive Brief",
             data=st.session_state["pdf_bytes"],
-            file_name=f"Netritva_Assessment_{safe_slug}.pdf",
+            file_name=f"Netritva_Brief_{safe_slug}.pdf",
             mime="application/pdf",
         )
 
     st.markdown(f'<div class="exec-summary-card">{res["executive_summary"]}</div>', unsafe_allow_html=True)
 
-    c_left, c_right = st.columns([1.1, 1], gap="large")
-    with c_left:
-        st.subheader("Competency Alignment")
+    # Row 1: Radar Chart + Compact Competency Table
+    vis_l, vis_r = st.columns([1, 1.35], gap="large")
+    with vis_l:
+        st.subheader("Fit vs. JD Benchmark")
         st.image(st.session_state["chart_png"], use_container_width=True)
+
+    with vis_r:
+        st.subheader("Pillar Breakdown")
+        rows_html = ""
         for comp in res["competencies"]:
-            st.markdown(f"**{comp['pillar']} ({comp['score']}/100):** {comp['evidence']}")
+            c_score = comp["candidate_score"]
+            b_score = comp["jd_benchmark"]
+            badge_cls = "score-high" if c_score >= b_score else "score-mid"
+            rows_html += (
+                f"<tr>"
+                f"<td><strong>{comp['pillar']}</strong></td>"
+                f"<td><span class='score-badge {badge_cls}'>{c_score} / {b_score}</span></td>"
+                f"<td>{comp['signal']}</td>"
+                f"</tr>"
+            )
+        st.markdown(
+            f"""
+            <table class="score-table">
+                <thead>
+                    <tr>
+                        <th>Leadership Pillar</th>
+                        <th>Fit / Target</th>
+                        <th>Evidence Signal</th>
+                    </tr>
+                </thead>
+                <tbody>{rows_html}</tbody>
+            </table>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    with c_right:
-        st.subheader("Key Aligned Strengths")
-        for s in res["key_strengths"]:
-            st.markdown(f"- {s}")
+    st.markdown("<br>", unsafe_allow_html=True)
 
-        st.subheader("Gaps & Diligence Risks")
-        for g in res["gaps_and_risks"]:
-            st.markdown(f"- {g}")
-
-        st.subheader("Recommended Interview Probes")
-        for q in res["interview_questions"]:
-            st.markdown(f"- {q}")
+    # Row 2: 3-Column Scannable Signal Grid
+    s1, s2, s3 = st.columns(3, gap="medium")
+    with s1:
+        items_html = "".join(f"<li>{x}</li>" for x in res["key_strengths"][:3])
+        st.markdown(
+            f'<div class="signal-card"><div class="signal-title">Aligned Strengths</div><ul>{items_html}</ul></div>',
+            unsafe_allow_html=True,
+        )
+    with s2:
+        items_html = "".join(f"<li>{x}</li>" for x in res["gaps_and_risks"][:3])
+        st.markdown(
+            f'<div class="signal-card"><div class="signal-title">Gaps &amp; Risks</div><ul>{items_html}</ul></div>',
+            unsafe_allow_html=True,
+        )
+    with s3:
+        items_html = "".join(f"<li>{x}</li>" for x in res["interview_questions"][:3])
+        st.markdown(
+            f'<div class="signal-card"><div class="signal-title">Panel Interview Probes</div><ul>{items_html}</ul></div>',
+            unsafe_allow_html=True,
+        )
 
 st.markdown(
     """
