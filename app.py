@@ -138,7 +138,7 @@ st.markdown(
         border-radius: 0 8px 8px 0;
     }
 
-    /* File Uploader & Textarea */
+    /* File Uploader & Textarea (Preserve Material Icon Font!) */
     [data-testid="stFileUploaderDropzone"] {
         background-color: #FAFBFD !important;
         border: 1.5px dashed #CBD5E1 !important;
@@ -146,8 +146,10 @@ st.markdown(
         padding: 16px !important;
     }
     [data-testid="stFileUploaderDropzone"] small,
-    [data-testid="stFileUploaderDropzone"] span,
     [data-testid="stFileUploaderDropzone"] div {
+        color: #334155 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] span:not([data-testid="stIconMaterial"]) {
         color: #334155 !important;
         font-family: 'Wix Madefor Text', sans-serif !important;
     }
@@ -156,13 +158,17 @@ st.markdown(
         color: #000209 !important;
         border: 1px solid #000209 !important;
         border-radius: 9999px !important;
-        padding: 4px 16px !important;
+        padding: 4px 18px !important;
+        font-family: 'Wix Madefor Text', sans-serif !important;
         font-weight: 500 !important;
     }
     [data-testid="stFileUploaderDropzone"] button:hover {
         background-color: #001350 !important;
         color: #FFFFFF !important;
         border-color: #001350 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] button:hover span:not([data-testid="stIconMaterial"]) {
+        color: #FFFFFF !important;
     }
 
     textarea {
@@ -180,6 +186,16 @@ st.markdown(
     }
     textarea::placeholder {
         color: #94A3B8 !important;
+    }
+
+    /* Optional Transcript Box */
+    .transcript-box-header {
+        font-family: 'Wix Madefor Display', sans-serif;
+        font-size: 17px;
+        font-weight: 600;
+        color: #001350;
+        margin-top: 10px;
+        margin-bottom: 6px;
     }
 
     /* Pill Primary Button matching charuasthana.com */
@@ -201,7 +217,7 @@ st.markdown(
         color: #FFFFFF !important;
     }
 
-    /* Pill Outline Download Button ("View Profile" style) */
+    /* Pill Outline Download Button */
     .stDownloadButton > button {
         background-color: #FFFFFF !important;
         color: #000209 !important;
@@ -238,6 +254,16 @@ st.markdown(
         font-size: 13px;
         font-weight: 600;
         border-radius: 9999px;
+    }
+    .source-tag {
+        display: inline-block;
+        padding: 4px 12px;
+        background-color: #F1F5F9;
+        color: #001350;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 9999px;
+        margin-left: 8px;
     }
     [data-testid="stMetricValue"] {
         color: #001350 !important;
@@ -340,11 +366,18 @@ ASSESSMENT_SCHEMA = {
 }
 
 
-def run_gemini_assessment(api_key: str, jd_text: str, cv_text: str) -> dict:
+def run_gemini_assessment(api_key: str, jd_text: str, cv_text: str, transcript_text: str = "") -> dict:
     client = genai.Client(api_key=api_key)
+    transcript_block = ""
+    if transcript_text.strip():
+        transcript_block = f"""
+INTERVIEW TRANSCRIPT / ASSESSMENT NOTES (Triangulate behavioral signals, leadership depth, and red flags from this transcript alongside the CV):
+{transcript_text[:18000]}
+"""
+
     prompt = f"""
 You are the Netritva.AI Candidate Intelligence Engine—an executive search and leadership assessment advisor.
-Evaluate the Candidate CV strictly against the Job Description below.
+Evaluate the Candidate CV{" and Interview Transcript" if transcript_text.strip() else ""} strictly against the Job Description below.
 
 Rules:
 - Be objective, evidence-based, and avoid inflated scores or generic buzzwords.
@@ -355,7 +388,7 @@ Rules:
   3. Leadership & Stakeholder Influence
   4. Transformation & Execution Track Record
   5. Role Scope & Scale Alignment
-- Provide 3 to 4 crisp, evidence-backed items each for `key_strengths`, `gaps_and_risks`, and tailored behavioral `interview_questions`.
+- Provide 3 to 4 crisp, evidence-backed items each for `key_strengths`, `gaps_and_risks`, and tailored behavioral `interview_questions` (or follow-up deep-dive probes if an interview transcript is already provided).
 - If the CV is anonymized, set `candidate_name` to "Candidate (Anonymized)".
 
 JOB DESCRIPTION:
@@ -363,6 +396,7 @@ JOB DESCRIPTION:
 
 CANDIDATE CV / BIO:
 {cv_text[:18000]}
+{transcript_block}
 """
     response = client.models.generate_content(
         model="gemini-2.5-flash",
@@ -437,7 +471,6 @@ def clean_pdf_text(text: str) -> str:
 
 class NetritvaPDF(FPDF):
     def header(self):
-        # Monogram square "N" in #001350 with #FF5D00 dot accent
         self.set_fill_color(0, 19, 80)
         self.rect(14, 10, 11, 11, style="F")
         self.set_fill_color(255, 93, 0)
@@ -448,7 +481,6 @@ class NetritvaPDF(FPDF):
         self.set_text_color(255, 255, 255)
         self.cell(11, 9, "N", align="C")
 
-        # Wordmark NETRITVA.AI
         self.set_xy(28, 10.2)
         self.set_font("Helvetica", "B", 14)
         self.set_text_color(0, 2, 9)
@@ -456,7 +488,6 @@ class NetritvaPDF(FPDF):
         self.set_text_color(255, 93, 0)
         self.cell(12, 6, ".AI", ln=1)
 
-        # Subtitle
         self.set_xy(28, 16.2)
         self.set_font("Helvetica", "", 7.5)
         self.set_text_color(71, 85, 105)
@@ -467,7 +498,6 @@ class NetritvaPDF(FPDF):
         self.ln(8)
 
     def footer(self):
-        # Footer bar matching #001350 with #FFFFFF text
         self.set_y(-14)
         self.set_fill_color(0, 19, 80)
         self.rect(14, self.get_y(), 182, 8, style="F")
@@ -482,12 +512,11 @@ class NetritvaPDF(FPDF):
         )
 
 
-def generate_pdf_report(result: dict, chart_bytes: bytes) -> bytes:
+def generate_pdf_report(result: dict, chart_bytes: bytes, has_transcript: bool = False) -> bytes:
     pdf = NetritvaPDF()
     pdf.set_auto_page_break(auto=True, margin=18)
     pdf.add_page()
 
-    # Candidate & Role Summary Box
     pdf.set_fill_color(245, 247, 252)
     pdf.set_draw_color(226, 232, 240)
     pdf.rect(14, 28, 182, 24, style="DF")
@@ -497,25 +526,26 @@ def generate_pdf_report(result: dict, chart_bytes: bytes) -> bytes:
     pdf.set_text_color(0, 2, 9)
     pdf.cell(125, 7, clean_pdf_text(result["candidate_name"]), ln=0)
 
-    # Match Score Badge in #FF5D00
     pdf.set_xy(150, 31)
     pdf.set_fill_color(255, 93, 0)
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 10)
     pdf.cell(41, 8, f"MATCH: {result['overall_match_score']}%", align="C", fill=True, ln=1)
 
+    basis_label = "CV + Interview Transcript" if has_transcript else "CV vs. JD"
     pdf.set_xy(18, 40)
     pdf.set_font("Helvetica", "", 9.5)
     pdf.set_text_color(0, 19, 80)
     pdf.cell(
         172,
         6,
-        clean_pdf_text(f"Role: {result['target_role']}   |   Recommendation: {result['verdict']}"),
+        clean_pdf_text(
+            f"Role: {result['target_role']}   |   Verdict: {result['verdict']}   |   Basis: {basis_label}"
+        ),
         ln=1,
     )
     pdf.ln(7)
 
-    # Executive Summary
     pdf.set_font("Helvetica", "B", 11)
     pdf.set_text_color(0, 19, 80)
     pdf.cell(0, 7, "EXECUTIVE ASSESSMENT SUMMARY", ln=1)
@@ -524,7 +554,6 @@ def generate_pdf_report(result: dict, chart_bytes: bytes) -> bytes:
     pdf.multi_cell(0, 5.2, clean_pdf_text(result["executive_summary"]))
     pdf.ln(4)
 
-    # Competency Chart
     pdf.set_font("Helvetica", "B", 11)
     pdf.set_text_color(0, 19, 80)
     pdf.cell(0, 7, "LEADERSHIP & COMPETENCY SCORECARD", ln=1)
@@ -607,6 +636,22 @@ with col2:
         placeholder="Paste anonymized candidate career summary and achievements...",
     )
 
+    include_transcript = st.checkbox("Include Interview Transcript (Optional)")
+    transcript_file = None
+    transcript_paste = ""
+    if include_transcript:
+        st.markdown('<div class="transcript-box-header">3. Interview Transcript / Notes</div>', unsafe_allow_html=True)
+        transcript_file = st.file_uploader(
+            "Upload Interview Transcript (PDF, DOCX, or TXT)",
+            type=["pdf", "docx", "txt"],
+            key="tr_up",
+        )
+        transcript_paste = st.text_area(
+            "Or paste Interview Transcript / Panel Notes",
+            height=150,
+            placeholder="Paste anonymized conversation transcript or structured interview responses...",
+        )
+
 run_clicked = st.button("Run Candidate Intelligence Assessment")
 
 if run_clicked:
@@ -615,29 +660,46 @@ if run_clicked:
     else:
         jd_content = extract_text_from_upload(jd_file) if jd_file else jd_paste.strip()
         cv_content = extract_text_from_upload(cv_file) if cv_file else cv_paste.strip()
+        transcript_content = ""
+        if include_transcript:
+            transcript_content = (
+                extract_text_from_upload(transcript_file)
+                if transcript_file
+                else transcript_paste.strip()
+            )
 
         if not jd_content or not cv_content:
             st.warning("Please provide both a Job Description and a Candidate CV (via upload or pasted text).")
         else:
             with st.spinner("Synthesizing competency alignment and generating executive scorecard..."):
                 try:
-                    assessment = run_gemini_assessment(api_key, jd_content, cv_content)
+                    assessment = run_gemini_assessment(
+                        api_key, jd_content, cv_content, transcript_content
+                    )
+                    has_tr = bool(transcript_content.strip())
                     chart_png = build_competency_chart(assessment["competencies"])
-                    pdf_bytes = generate_pdf_report(assessment, chart_png)
+                    pdf_bytes = generate_pdf_report(assessment, chart_png, has_transcript=has_tr)
                     st.session_state["assessment"] = assessment
                     st.session_state["chart_png"] = chart_png
                     st.session_state["pdf_bytes"] = pdf_bytes
+                    st.session_state["has_transcript"] = has_tr
                 except Exception as exc:
                     st.error(f"Assessment error: {exc}")
 
 if "assessment" in st.session_state:
     res = st.session_state["assessment"]
+    has_tr = st.session_state.get("has_transcript", False)
+    basis_badge = "CV + Interview Transcript" if has_tr else "CV vs. JD"
     st.markdown("---")
 
     top_l, top_r = st.columns([3, 1])
     with top_l:
         st.markdown(f"### {res['candidate_name']} — {res['target_role']}")
-        st.markdown(f'<span class="verdict-pill">{res["verdict"]}</span>', unsafe_allow_html=True)
+        st.markdown(
+            f'<span class="verdict-pill">{res["verdict"]}</span>'
+            f'<span class="source-tag">Evaluated via {basis_badge}</span>',
+            unsafe_allow_html=True,
+        )
     with top_r:
         st.metric("Overall JD Match", f"{res['overall_match_score']}%")
         safe_slug = re.sub(r"[^a-zA-Z0-9_-]", "_", res["candidate_name"])[:30]
