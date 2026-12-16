@@ -463,4 +463,219 @@ class NetritvaPDF(FPDF):
         self.cell(110, 4, "CANDIDATE INTELLIGENCE ENGINE  |  CHARU ASTHANA", ln=1)
 
         self.set_draw_color(226, 232, 240)
-        self.line(14,
+        self.line(14, 24, 196, 24)
+        self.ln(8)
+
+    def footer(self):
+        # Footer bar matching #001350 with #FFFFFF text
+        self.set_y(-14)
+        self.set_fill_color(0, 19, 80)
+        self.rect(14, self.get_y(), 182, 8, style="F")
+        self.set_font("Helvetica", "", 7.5)
+        self.set_text_color(255, 255, 255)
+        date_str = datetime.now().strftime("%d %b %Y")
+        self.cell(
+            0,
+            8,
+            f"Netritva.AI  |  charuasthana.com  |  {date_str}  |  Page {self.page_no()}",
+            align="C",
+        )
+
+
+def generate_pdf_report(result: dict, chart_bytes: bytes) -> bytes:
+    pdf = NetritvaPDF()
+    pdf.set_auto_page_break(auto=True, margin=18)
+    pdf.add_page()
+
+    # Candidate & Role Summary Box
+    pdf.set_fill_color(245, 247, 252)
+    pdf.set_draw_color(226, 232, 240)
+    pdf.rect(14, 28, 182, 24, style="DF")
+
+    pdf.set_xy(18, 31)
+    pdf.set_font("Helvetica", "B", 14)
+    pdf.set_text_color(0, 2, 9)
+    pdf.cell(125, 7, clean_pdf_text(result["candidate_name"]), ln=0)
+
+    # Match Score Badge in #FF5D00
+    pdf.set_xy(150, 31)
+    pdf.set_fill_color(255, 93, 0)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.cell(41, 8, f"MATCH: {result['overall_match_score']}%", align="C", fill=True, ln=1)
+
+    pdf.set_xy(18, 40)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_text_color(0, 19, 80)
+    pdf.cell(
+        172,
+        6,
+        clean_pdf_text(f"Role: {result['target_role']}   |   Recommendation: {result['verdict']}"),
+        ln=1,
+    )
+    pdf.ln(7)
+
+    # Executive Summary
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_text_color(0, 19, 80)
+    pdf.cell(0, 7, "EXECUTIVE ASSESSMENT SUMMARY", ln=1)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_text_color(0, 2, 9)
+    pdf.multi_cell(0, 5.2, clean_pdf_text(result["executive_summary"]))
+    pdf.ln(4)
+
+    # Competency Chart
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_text_color(0, 19, 80)
+    pdf.cell(0, 7, "LEADERSHIP & COMPETENCY SCORECARD", ln=1)
+    chart_stream = io.BytesIO(chart_bytes)
+    pdf.image(chart_stream, x=14, w=182)
+    pdf.ln(3)
+
+    for comp in result["competencies"]:
+        pdf.set_font("Helvetica", "B", 9)
+        pdf.set_text_color(0, 19, 80)
+        pdf.cell(0, 5, clean_pdf_text(f"{comp['pillar']} ({comp['score']}/100)"), ln=1)
+        pdf.set_font("Helvetica", "", 8.8)
+        pdf.set_text_color(0, 2, 9)
+        pdf.multi_cell(0, 4.6, clean_pdf_text(comp["evidence"]))
+        pdf.ln(1.5)
+
+    pdf.ln(2)
+
+    def write_bullet_section(title: str, items: list):
+        pdf.set_font("Helvetica", "B", 11)
+        pdf.set_text_color(0, 19, 80)
+        pdf.cell(0, 7, title, ln=1)
+        pdf.set_font("Helvetica", "", 9.2)
+        pdf.set_text_color(0, 2, 9)
+        for item in items:
+            pdf.multi_cell(0, 5, clean_pdf_text(f"  -  {item}"))
+            pdf.ln(1)
+        pdf.ln(2)
+
+    write_bullet_section("KEY ALIGNED STRENGTHS", result["key_strengths"])
+    write_bullet_section("GAPS & DILIGENCE RISKS", result["gaps_and_risks"])
+    write_bullet_section("RECOMMENDED PANEL INTERVIEW PROBES", result["interview_questions"])
+
+    return bytes(pdf.output())
+
+
+# ---------------------------------------------------------------------------
+# UI LAYOUT
+# ---------------------------------------------------------------------------
+st.markdown(
+    """
+    <div class="brand-hero">
+        <div class="brand-left">
+            <div class="monogram-badge">N<span class="monogram-dot"></span></div>
+            <div>
+                <div class="brand-wordmark">NETRITVA<span>.AI</span></div>
+                <div class="brand-sub">Candidate Intelligence Engine &bull; Leadership Fit &amp; Mandate Alignment</div>
+            </div>
+        </div>
+        <div class="status-pill"><span class="status-dot"></span>Stateless Live Demo</div>
+    </div>
+    <div class="privacy-strip">
+        <strong>Zero-Storage Privacy:</strong> Documents are analyzed strictly in-session and never saved. Upload or paste an anonymized Job Description and Candidate CV below.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+api_key = os.environ.get("GEMINI_API_KEY", "") or st.secrets.get("GEMINI_API_KEY", "")
+if not api_key:
+    api_key = st.sidebar.text_input("Google AI Studio API Key", type="password")
+
+col1, col2 = st.columns(2, gap="large")
+
+with col1:
+    st.subheader("1. Job Description")
+    jd_file = st.file_uploader("Upload JD (PDF or DOCX)", type=["pdf", "docx"], key="jd_up")
+    jd_paste = st.text_area(
+        "Or paste Job Description text",
+        height=200,
+        placeholder="Paste role mandate, scope, and key requirements...",
+    )
+
+with col2:
+    st.subheader("2. Candidate Profile / CV")
+    cv_file = st.file_uploader("Upload Candidate CV (PDF or DOCX)", type=["pdf", "docx"], key="cv_up")
+    cv_paste = st.text_area(
+        "Or paste Candidate CV / Executive Bio",
+        height=200,
+        placeholder="Paste anonymized candidate career summary and achievements...",
+    )
+
+run_clicked = st.button("Run Candidate Intelligence Assessment")
+
+if run_clicked:
+    if not api_key:
+        st.error("Missing GEMINI_API_KEY. Add it in Streamlit App Settings -> Secrets.")
+    else:
+        jd_content = extract_text_from_upload(jd_file) if jd_file else jd_paste.strip()
+        cv_content = extract_text_from_upload(cv_file) if cv_file else cv_paste.strip()
+
+        if not jd_content or not cv_content:
+            st.warning("Please provide both a Job Description and a Candidate CV (via upload or pasted text).")
+        else:
+            with st.spinner("Synthesizing competency alignment and generating executive scorecard..."):
+                try:
+                    assessment = run_gemini_assessment(api_key, jd_content, cv_content)
+                    chart_png = build_competency_chart(assessment["competencies"])
+                    pdf_bytes = generate_pdf_report(assessment, chart_png)
+                    st.session_state["assessment"] = assessment
+                    st.session_state["chart_png"] = chart_png
+                    st.session_state["pdf_bytes"] = pdf_bytes
+                except Exception as exc:
+                    st.error(f"Assessment error: {exc}")
+
+if "assessment" in st.session_state:
+    res = st.session_state["assessment"]
+    st.markdown("---")
+
+    top_l, top_r = st.columns([3, 1])
+    with top_l:
+        st.markdown(f"### {res['candidate_name']} — {res['target_role']}")
+        st.markdown(f'<span class="verdict-pill">{res["verdict"]}</span>', unsafe_allow_html=True)
+    with top_r:
+        st.metric("Overall JD Match", f"{res['overall_match_score']}%")
+        safe_slug = re.sub(r"[^a-zA-Z0-9_-]", "_", res["candidate_name"])[:30]
+        st.download_button(
+            label="Download Executive PDF",
+            data=st.session_state["pdf_bytes"],
+            file_name=f"Netritva_Assessment_{safe_slug}.pdf",
+            mime="application/pdf",
+        )
+
+    st.markdown(f'<div class="exec-summary-card">{res["executive_summary"]}</div>', unsafe_allow_html=True)
+
+    c_left, c_right = st.columns([1.1, 1], gap="large")
+    with c_left:
+        st.subheader("Competency Alignment")
+        st.image(st.session_state["chart_png"], use_container_width=True)
+        for comp in res["competencies"]:
+            st.markdown(f"**{comp['pillar']} ({comp['score']}/100):** {comp['evidence']}")
+
+    with c_right:
+        st.subheader("Key Aligned Strengths")
+        for s in res["key_strengths"]:
+            st.markdown(f"- {s}")
+
+        st.subheader("Gaps & Diligence Risks")
+        for g in res["gaps_and_risks"]:
+            st.markdown(f"- {g}")
+
+        st.subheader("Recommended Interview Probes")
+        for q in res["interview_questions"]:
+            st.markdown(f"- {q}")
+
+st.markdown(
+    """
+    <div class="netritva-footer">
+        <div><strong>NETRITVA.AI</strong> &mdash; Candidate Intelligence Engine</div>
+        <div>Built by Charu Asthana &bull; <a href="https://www.charuasthana.com/" target="_blank">charuasthana.com</a></div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
