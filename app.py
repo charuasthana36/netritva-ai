@@ -14,7 +14,7 @@ from google.genai import types
 from pypdf import PdfReader
 
 # ---------------------------------------------------------------------------
-# PAGE CONFIG & EDITORIAL STYLING (NETRITVA.AI)
+# PAGE CONFIG & CLEAN EDITORIAL STYLING (NETRITVA.AI)
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="NETRITVA.AI — Candidate Intelligence Engine",
@@ -25,101 +25,180 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-    .stApp {
-        background-color: #15171a;
-        color: #eee9df;
-        font-family: 'Inter', sans-serif;
+    /* Force clean light editorial theme regardless of browser dark-mode settings */
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: #F7F9FB !important;
+        color: #1F2937 !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
+
     h1, h2, h3, .serif-title {
-        font-family: 'EB Garamond', Georgia, serif !important;
-        color: #eee9df !important;
-        letter-spacing: 0.03em;
+        font-family: 'Playfair Display', Georgia, serif !important;
+        color: #1B3A5C !important;
+        letter-spacing: -0.01em !important;
     }
+
+    /* Fix all widget labels, captions, and markdown text visibility */
+    label, [data-testid="stWidgetLabel"] p, .stMarkdown p, .stMarkdown li {
+        color: #1F2937 !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-weight: 500 !important;
+    }
+
+    /* Brand Header */
     .brand-header {
         display: flex;
         align-items: center;
-        gap: 14px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid rgba(198, 161, 91, 0.35);
-        margin-bottom: 20px;
+        gap: 16px;
+        padding: 18px 24px;
+        background-color: #FFFFFF;
+        border: 1px solid #E2E6EA;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .monogram-box {
-        width: 42px;
-        height: 42px;
-        border: 1.5px solid #c6a15b;
+        width: 44px;
+        height: 44px;
+        background-color: #1B3A5C;
+        border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-family: 'EB Garamond', Georgia, serif;
+        font-family: 'Playfair Display', Georgia, serif;
         font-size: 24px;
-        font-weight: 600;
-        color: #c6a15b;
+        font-weight: 700;
+        color: #FFFFFF;
         flex-shrink: 0;
     }
     .brand-title {
-        font-family: 'EB Garamond', Georgia, serif;
-        font-size: 24px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        color: #eee9df;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #1B3A5C;
         line-height: 1.1;
     }
     .brand-title span {
-        color: #c6a15b;
+        color: #3E6FA8;
     }
     .brand-tagline {
         font-size: 12px;
-        color: #a8a298;
-        letter-spacing: 0.12em;
+        font-weight: 600;
+        color: #64748B;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        margin-top: 2px;
+        margin-top: 4px;
     }
+
+    /* Privacy Notice */
     .privacy-banner {
-        background-color: #1e2126;
-        border-left: 3px solid #c6a15b;
-        padding: 10px 14px;
-        font-size: 13px;
-        color: #d6d0c4;
-        margin-bottom: 20px;
-        border-radius: 2px;
+        background-color: #EFF4FA;
+        border-left: 4px solid #3E6FA8;
+        padding: 12px 16px;
+        font-size: 13.5px;
+        color: #1E293B;
+        margin-bottom: 22px;
+        border-radius: 0 6px 6px 0;
     }
+
+    /* File Uploader & Text Area Polish */
+    [data-testid="stFileUploaderDropzone"] {
+        background-color: #FFFFFF !important;
+        border: 1.5px dashed #CBD5E1 !important;
+        border-radius: 8px !important;
+        color: #334155 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] small,
+    [data-testid="stFileUploaderDropzone"] span,
+    [data-testid="stFileUploaderDropzone"] div {
+        color: #475569 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] button {
+        background-color: #1B3A5C !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 5px !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] button:hover {
+        background-color: #2B5482 !important;
+    }
+
+    textarea {
+        background-color: #FFFFFF !important;
+        color: #1F2937 !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 8px !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-size: 14px !important;
+    }
+    textarea::placeholder {
+        color: #94A3B8 !important;
+    }
+
+    /* Primary Action Button */
+    .stButton > button {
+        background-color: #1B3A5C !important;
+        color: #FFFFFF !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 0.65rem 1.6rem !important;
+        box-shadow: 0 2px 4px rgba(27, 58, 92, 0.15) !important;
+        margin-top: 8px !important;
+    }
+    .stButton > button:hover {
+        background-color: #3E6FA8 !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Download PDF Button */
+    .stDownloadButton > button {
+        background-color: #FFFFFF !important;
+        color: #1B3A5C !important;
+        border: 1.5px solid #1B3A5C !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+    }
+    .stDownloadButton > button:hover {
+        background-color: #EFF4FA !important;
+    }
+
+    /* Score Card & Verdict Badge */
     .score-card {
-        background-color: #1c1f24;
-        border: 1px solid rgba(198, 161, 91, 0.3);
-        padding: 20px;
-        border-radius: 4px;
-        margin-bottom: 16px;
+        background-color: #FFFFFF;
+        border: 1px solid #E2E6EA;
+        border-left: 4px solid #1B3A5C;
+        padding: 20px 22px;
+        border-radius: 8px;
+        margin: 14px 0 20px 0;
+        color: #1F2937;
+        line-height: 1.6;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .verdict-badge {
         display: inline-block;
-        padding: 4px 12px;
-        border: 1px solid #c6a15b;
-        color: #c6a15b;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
+        padding: 5px 14px;
+        background-color: #EFF4FA;
+        border: 1px solid #3E6FA8;
+        color: #1B3A5C;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        border-radius: 2px;
+        border-radius: 4px;
     }
-    .stButton > button {
-        background-color: #c6a15b !important;
-        color: #15171a !important;
-        font-weight: 600 !important;
-        border: none !important;
-        border-radius: 2px !important;
-        padding: 0.55rem 1.4rem !important;
+    [data-testid="stMetricValue"] {
+        color: #1B3A5C !important;
+        font-family: 'Playfair Display', Georgia, serif !important;
     }
-    .stButton > button:hover {
-        background-color: #d8b572 !important;
-    }
-    .stDownloadButton > button {
-        background-color: transparent !important;
-        color: #c6a15b !important;
-        border: 1px solid #c6a15b !important;
-        border-radius: 2px !important;
-        font-weight: 600 !important;
+    [data-testid="stMetricLabel"] p {
+        color: #64748B !important;
     }
     </style>
     """,
@@ -237,8 +316,8 @@ def build_competency_chart(competencies: list) -> bytes:
     scores = [c["score"] for c in competencies]
 
     fig, ax = plt.subplots(figsize=(6.4, 2.7), dpi=180)
-    fig.patch.set_facecolor("#F7F9FB")
-    ax.set_facecolor("#F7F9FB")
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
 
     y_pos = np.arange(len(labels))
     bars = ax.barh(y_pos, scores, color="#1B3A5C", height=0.52)
@@ -289,14 +368,12 @@ def clean_pdf_text(text: str) -> str:
 
 class NetritvaPDF(FPDF):
     def header(self):
-        # Monogram square "N"
-        self.set_draw_color(198, 161, 91)
-        self.set_fill_color(21, 23, 26)
-        self.set_line_width(0.5)
-        self.rect(14, 10, 11, 11, style="DF")
+        # Monogram square "N" in Deep Navy
+        self.set_fill_color(27, 58, 92)
+        self.rect(14, 10, 11, 11, style="F")
         self.set_xy(14, 11.2)
         self.set_font("Times", "B", 14)
-        self.set_text_color(198, 161, 91)
+        self.set_text_color(255, 255, 255)
         self.cell(11, 9, "N", align="C")
 
         # Wordmark NETRITVA.AI
@@ -304,13 +381,13 @@ class NetritvaPDF(FPDF):
         self.set_font("Times", "B", 14)
         self.set_text_color(27, 58, 92)
         self.cell(38, 6, "NETRITVA", ln=0)
-        self.set_text_color(198, 161, 91)
+        self.set_text_color(62, 111, 168)
         self.cell(15, 6, ".AI", ln=1)
 
         # Tagline
         self.set_xy(28, 16.2)
         self.set_font("Helvetica", "", 7.5)
-        self.set_text_color(107, 114, 128)
+        self.set_text_color(100, 116, 139)
         self.cell(90, 4, "INTELLIGENCE. INSIGHT. IMPACT.  |  CANDIDATE ASSESSMENT REPORT", ln=1)
 
         # Divider line
@@ -355,157 +432,4 @@ def generate_pdf_report(result: dict, chart_bytes: bytes) -> bytes:
 
     pdf.set_xy(18, 40)
     pdf.set_font("Helvetica", "", 9.5)
-    pdf.set_text_color(55, 65, 81)
-    pdf.cell(
-        172,
-        6,
-        clean_pdf_text(f"Role: {result['target_role']}   |   Recommendation: {result['verdict']}"),
-        ln=1,
-    )
-    pdf.ln(7)
-
-    # Executive Summary
-    pdf.set_font("Times", "B", 12)
-    pdf.set_text_color(27, 58, 92)
-    pdf.cell(0, 7, "EXECUTIVE ASSESSMENT SUMMARY", ln=1)
-    pdf.set_font("Helvetica", "", 9.5)
-    pdf.set_text_color(31, 41, 55)
-    pdf.multi_cell(0, 5.2, clean_pdf_text(result["executive_summary"]))
-    pdf.ln(4)
-
-    # Competency Chart
-    pdf.set_font("Times", "B", 12)
-    pdf.set_text_color(27, 58, 92)
-    pdf.cell(0, 7, "LEADERSHIP & COMPETENCY SCORECARD", ln=1)
-    chart_stream = io.BytesIO(chart_bytes)
-    pdf.image(chart_stream, x=14, w=182)
-    pdf.ln(3)
-
-    # Competency Evidence Breakdown
-    for comp in result["competencies"]:
-        pdf.set_font("Helvetica", "B", 9)
-        pdf.set_text_color(27, 58, 92)
-        pdf.cell(0, 5, clean_pdf_text(f"{comp['pillar']} ({comp['score']}/100)"), ln=1)
-        pdf.set_font("Helvetica", "", 8.8)
-        pdf.set_text_color(55, 65, 81)
-        pdf.multi_cell(0, 4.6, clean_pdf_text(comp["evidence"]))
-        pdf.ln(1.5)
-
-    pdf.ln(2)
-
-    # Strengths & Gaps
-    def write_bullet_section(title: str, items: list):
-        pdf.set_font("Times", "B", 12)
-        pdf.set_text_color(27, 58, 92)
-        pdf.cell(0, 7, title, ln=1)
-        pdf.set_font("Helvetica", "", 9.2)
-        pdf.set_text_color(31, 41, 55)
-        for item in items:
-            pdf.multi_cell(0, 5, clean_pdf_text(f"  -  {item}"))
-            pdf.ln(1)
-        pdf.ln(2)
-
-    write_bullet_section("KEY ALIGNED STRENGTHS", result["key_strengths"])
-    write_bullet_section("GAPS & DILIGENCE RISKS", result["gaps_and_risks"])
-    write_bullet_section("RECOMMENDED PANEL INTERVIEW PROBES", result["interview_questions"])
-
-    return bytes(pdf.output())
-
-
-# ---------------------------------------------------------------------------
-# UI LAYOUT
-# ---------------------------------------------------------------------------
-st.markdown(
-    """
-    <div class="brand-header">
-        <div class="monogram-box">N</div>
-        <div>
-            <div class="brand-title">NETRITVA<span>.AI</span></div>
-            <div class="brand-tagline">Intelligence. Insight. Impact. &bull; Candidate Intelligence Engine</div>
-        </div>
-    </div>
-    <div class="privacy-banner">
-        <strong>Stateless Portfolio Demo:</strong> Documents are processed strictly in-session and are never stored in any database. Please upload anonymized or sample CVs and Job Descriptions.
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-api_key = os.environ.get("GEMINI_API_KEY", "") or st.secrets.get("GEMINI_API_KEY", "")
-if not api_key:
-    api_key = st.sidebar.text_input("Google AI Studio API Key", type="password")
-
-col1, col2 = st.columns(2, gap="large")
-
-with col1:
-    st.subheader("1. Job Description")
-    jd_file = st.file_uploader("Upload JD (PDF or DOCX)", type=["pdf", "docx"], key="jd_up")
-    jd_paste = st.text_area("Or paste Job Description text", height=210, placeholder="Paste role mandate, scope, and key requirements...")
-
-with col2:
-    st.subheader("2. Candidate Profile / CV")
-    cv_file = st.file_uploader("Upload Candidate CV (PDF or DOCX)", type=["pdf", "docx"], key="cv_up")
-    cv_paste = st.text_area("Or paste Candidate CV / Executive Bio", height=210, placeholder="Paste anonymized candidate career summary and achievements...")
-
-run_clicked = st.button("Run Candidate Intelligence Assessment")
-
-if run_clicked:
-    if not api_key:
-        st.error("Missing GEMINI_API_KEY. Add it in Streamlit App Settings -> Secrets.")
-    else:
-        jd_content = extract_text_from_upload(jd_file) if jd_file else jd_paste.strip()
-        cv_content = extract_text_from_upload(cv_file) if cv_file else cv_paste.strip()
-
-        if not jd_content or not cv_content:
-            st.warning("Please provide both a Job Description and a Candidate CV (via upload or pasted text).")
-        else:
-            with st.spinner("Synthesizing competency alignment and generating executive scorecard..."):
-                try:
-                    assessment = run_gemini_assessment(api_key, jd_content, cv_content)
-                    chart_png = build_competency_chart(assessment["competencies"])
-                    pdf_bytes = generate_pdf_report(assessment, chart_png)
-                    st.session_state["assessment"] = assessment
-                    st.session_state["chart_png"] = chart_png
-                    st.session_state["pdf_bytes"] = pdf_bytes
-                except Exception as exc:
-                    st.error(f"Assessment error: {exc}")
-
-if "assessment" in st.session_state:
-    res = st.session_state["assessment"]
-    st.markdown("---")
-
-    top_l, top_r = st.columns([3, 1])
-    with top_l:
-        st.markdown(f"### {res['candidate_name']} — {res['target_role']}")
-        st.markdown(f'<span class="verdict-badge">{res["verdict"]}</span>', unsafe_allow_html=True)
-    with top_r:
-        st.metric("Overall JD Match", f"{res['overall_match_score']}%")
-        safe_slug = re.sub(r"[^a-zA-Z0-9_-]", "_", res["candidate_name"])[:30]
-        st.download_button(
-            label="Download Executive PDF",
-            data=st.session_state["pdf_bytes"],
-            file_name=f"Netritva_Assessment_{safe_slug}.pdf",
-            mime="application/pdf",
-        )
-
-    st.markdown(f'<div class="score-card">{res["executive_summary"]}</div>', unsafe_allow_html=True)
-
-    c_left, c_right = st.columns([1.1, 1], gap="large")
-    with c_left:
-        st.subheader("Competency Alignment")
-        st.image(st.session_state["chart_png"], use_container_width=True)
-        for comp in res["competencies"]:
-            st.markdown(f"**{comp['pillar']} ({comp['score']}/100):** {comp['evidence']}")
-
-    with c_right:
-        st.subheader("Key Aligned Strengths")
-        for s in res["key_strengths"]:
-            st.markdown(f"- {s}")
-
-        st.subheader("Gaps & Diligence Risks")
-        for g in res["gaps_and_risks"]:
-            st.markdown(f"- {g}")
-
-        st.subheader("Recommended Interview Probes")
-        for q in res["interview_questions"]:
-            st.markdown(f"- {q}")
+    pdf.set_text
